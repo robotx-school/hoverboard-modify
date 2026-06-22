@@ -203,18 +203,10 @@ st-flash --reset write build/hover.bin 0x08000000
 ```
 
 Windows через PlatformIO:
-
-```powershell
-pio run -e VARIANT_USART -t upload
-```
-
-Windows через `st-flash`, если он установлен и добавлен в `PATH`:
-
-```powershell
-st-flash --reset write .pio\build\VARIANT_USART\firmware.bin 0x08000000
-```
-
-Если есть две hoverboard-платы, прошить нужно обе платы одинаковой STM32 прошивкой.
+Открываем папку с прошивкой
+Нажимаем в левой полоске инструментов на иконку с инопланетяненым(platformio)
+Там выбираем variant_usart, в нём build
+Затем зажимаем кнопку на плате гироскутера, и нажимаем upload
 
 ### 8. Подключение ESP32 к hoverboard-платам
 
