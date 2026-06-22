@@ -12,7 +12,8 @@ static constexpr float WHEEL_BASE_WIDTH_M = 0.42f;
 static constexpr float WHEEL_RADIUS_M = 0.256f;
 static constexpr float TARGET_RPM_MIN = -30.0f;
 static constexpr float TARGET_RPM_MAX = 30.0f;
-static constexpr int8_t RIGHT_MOTOR_DIRECTION = -1;
+static constexpr int8_t LEFT_MOTOR_DIRECTION = -1;
+static constexpr int8_t RIGHT_MOTOR_DIRECTION = 1;
 
 static constexpr uint16_t START_FRAME = 0xABCD;
 static constexpr uint32_t SEND_INTERVAL_MS = 50;
@@ -81,7 +82,7 @@ static void sendCommand(HardwareSerial &port, float targetRpm) {
 
   SerialCommand command;
   command.start = START_FRAME;
-  command.steer = speed;
+  command.steer = -speed;
   command.speed = speed;
   command.checksum = commandChecksum(command);
   port.write(reinterpret_cast<const uint8_t *>(&command), sizeof(command));
@@ -135,7 +136,7 @@ static void parseUsbCommandLine(String line) {
   float leftWheelMps = linear - (angular * WHEEL_BASE_WIDTH_M * 0.5f);
   float rightWheelMps = linear + (angular * WHEEL_BASE_WIDTH_M * 0.5f);
 
-  targetLeftRpm = clampTargetRpm((leftWheelMps / WHEEL_RADIUS_M) * RAD_S_TO_RPM);
+  targetLeftRpm = clampTargetRpm(((leftWheelMps / WHEEL_RADIUS_M) * RAD_S_TO_RPM) * LEFT_MOTOR_DIRECTION);
   targetRightRpm = clampTargetRpm(((rightWheelMps / WHEEL_RADIUS_M) * RAD_S_TO_RPM) * RIGHT_MOTOR_DIRECTION);
   lastCommandMs = millis();
 
@@ -159,11 +160,11 @@ static void readUsbCommands() {
 }
 
 static int16_t leftMotor1Rpm() {
-  return feedbackLeft.feedback.speedL_meas;
+  return static_cast<int16_t>(feedbackLeft.feedback.speedL_meas * LEFT_MOTOR_DIRECTION);
 }
 
 static int16_t leftMotor2Rpm() {
-  return feedbackLeft.feedback.speedR_meas;
+  return static_cast<int16_t>(feedbackLeft.feedback.speedR_meas * LEFT_MOTOR_DIRECTION);
 }
 
 static int16_t rightMotor1Rpm() {
